@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Karting Arena BTS - Projet Tournoi Mario Kart</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon-red: #ff003c;
+            --neon-blue: #00f0ff;
+            --neon-yellow: #ffee00;
+            --dark-bg: #0a0a0f;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--dark-bg);
+            color: white;
+            overflow-x: hidden;
+        }
+        
+        .font-cyber {
+            font-family: 'Orbitron', sans-serif;
+        }
+        
+        .neon-text {
+            text-shadow: 0 0 10px currentColor, 0 0 20px currentColor;
+        }
+        
+        .neon-border {
+            box-shadow: 0 0 10px currentColor, inset 0 0 10px currentColor;
+        }
+        
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #ff003c, #ffee00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .animate-float {
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        .grid-cyber {
+            background-image: 
+                linear-gradient(rgba(0, 240, 255, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 240, 255, 0.1) 1px, transparent 1px);
+            background-size: 50px 50px;
+        }
+        
+        .tab-active {
+            background: linear-gradient(135deg, #ff003c, #ff0055);
+            color: white;
+        }
+        
+        .progress-bar {
+            background: linear-gradient(90deg, #ff003c, #ffee00);
+            height: 100%;
+            border-radius: 999px;
+            transition: width 1s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(255, 0, 60, 0.3);
+        }
+        
+        .glitch {
+            position: relative;
+        }
+        
+        .glitch::before,
+        .glitch::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        
+        .glitch::before {
+            left: 2px;
+            text-shadow: -2px 0 #ff003c;
+            clip: rect(44px, 450px, 56px, 0);
+            animation: glitch-anim 5s infinite linear alternate-reverse;
+        }
+        
+        .glitch::after {
+            left: -2px;
+            text-shadow: -2px 0 #00f0ff;
+            clip: rect(44px, 450px, 56px, 0);
+            animation: glitch-anim2 5s infinite linear alternate-reverse;
+        }
+        
+        @keyframes glitch-anim {
+            0% { clip: rect(31px, 9999px, 94px, 0); }
+            20% { clip: rect(78px, 9999px, 20px, 0); }
+            40% { clip: rect(12px, 9999px, 6px, 0); }
+            60% { clip: rect(65px, 9999px, 89px, 0); }
+            80% { clip: rect(23px, 9999px, 67px, 0); }
+            100% { clip: rect(91px, 9999px, 34px, 0); }
+        }
+        
+        @keyframes glitch-anim2 {
+            0% { clip: rect(65px, 9999px, 99px, 0); }
+            20% { clip: rect(12px, 9999px, 43px, 0); }
+            40% { clip: rect(78px, 9999px, 11px, 0); }
+            60% { clip: rect(34px, 9999px, 56px, 0); }
+            80% { clip: rect(89px, 9999px, 23px, 0); }
+            100% { clip: rect(12px, 9999px, 78px, 0); }
+        }
+        
+        .mario-kart-bg {
+            background: radial-gradient(circle at 50% 50%, rgba(255, 0, 60, 0.2), transparent 70%);
+        }
+    </style>
+</head>
+<body class="grid-cyber">
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 glass-panel border-b border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center space-x-2">
+                    <div class="w-10 h-10 bg-gradient-to-br from-red-500 to-yellow-400 rounded-lg flex items-center justify-center font-cyber font-bold text-xl">K</div>
+                    <span class="font-cyber text-xl font-bold tracking-wider">KARTING<span class="text-red-500">ARENA</span></span>
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <a href="#overview" class="hover:text-red-400 transition-colors">Vue d'ensemble</a>
+                    <a href="#infrastructure" class="hover:text-red-400 transition-colors">Infrastructure</a>
+                    <a href="#tournament" class="hover:text-red-400 transition-colors">Tournoi</a>
+                    <a href="#betting" class="hover:text-red-400 transition-colors">Paris</a>
+                    <a href="#economy" class="hover:text-red-400 transition-colors">Économie</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative min-h-screen flex items-center justify-center overflow-hidden pt-16">
+        <div class="absolute inset-0 mario-kart-bg"></div>
+        <div class="absolute inset-0 bg-[url('data:image/svg+xml,%3Csvg width="60" height="60" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"%3E%3Cg fill="none" fill-rule="evenodd"%3E%3Cg fill="%23ff003c" fill-opacity="0.05"%3E%3Cpath d="M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z"/%3E%3C/g%3E%3C/g%3E%3C/svg%3E')] opacity-20"></div>
+        
+        <div class="relative z-10 text-center px-4 max-w-6xl mx-auto">
+            <div class="mb-6 inline-block px-4 py-1 rounded-full border border-red-500/50 bg-red-500/10 text-red-400 text-sm font-semibold tracking-wider">
+                BTS SIO - Projet Dev & Réseau
+            </div>
+            <h1 class="font-cyber text-5xl md:text-7xl lg:text-8xl font-black mb-6 glitch" data-text="KARTING ARENA">
+                KARTING ARENA
+            </h1>
+            <p class="text-xl md:text-2xl text-gray-300 mb-8 max-w-3xl mx-auto">
+                Compétition <span class="gradient-text font-bold">Mario Kart</span> 60 joueurs • 2 salles • Infrastructure réseau professionnelle
+            </p>
+            
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto mb-12">
+                <div class="glass-panel p-4 rounded-xl border border-red-500/30">
+                    <div class="text-3xl font-cyber font-bold text-red-500">60</div>
+                    <div class="text-sm text-gray-400">Participants</div>
+                </div>
+                <div class="glass-panel p-4 rounded-xl border border-blue-500/30">
+                    <div class="text-3xl font-cyber font-bold text-blue-400">8</div>
+                    <div class="text-sm text-gray-400">Joueurs simultanés</div>
+                </div>
+                <div class="glass-panel p-4 rounded-xl border border-yellow-500/30">
+                    <div class="text-3xl font-cyber font-bold text-yellow-400">300€</div>
+                    <div class="text-sm text-gray-400">Cashprize</div>
+                </div>
+                <div class="glass-panel p-4 rounded-xl border border-green-500/30">
+                    <div class="text-3xl font-cyber font-bold text-green-400">LAN</div>
+                    <div class="text-sm text-gray-400">Réseau local</div>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <button onclick="document.getElementById('overview').scrollIntoView({behavior: 'smooth'})" 
+                        class="px-8 py-4 bg-gradient-to-r from-red-600 to-red-500 rounded-full font-bold text-lg hover:scale-105 transition-transform shadow-lg shadow-red-500/30">
+                    Découvrir le projet
+                </button>
+                <button onclick="document.getElementById('infrastructure').scrollIntoView({behavior: 'smooth'})" 
+                        class="px-8 py-4 glass-panel border border-white/20 rounded-full font-bold text-lg hover:bg-white/5 transition-colors">
+                    Voir l'infrastructure
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Overview Section -->
+    <section id="overview" class="py-20 px-4">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="font-cyber text-4xl md:text-5xl font-bold mb-4">Architecture du <span class="text-red-500">Projet</span></h2>
+                <p class="text-gray-400 max-w-2xl mx-auto">Double compétence Développement et Réseau pour un événement e-sport complet</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8 mb-16">
+                <!-- Dev Card -->
+                <div class="glass-panel rounded-2xl p-8 border border-blue-500/30 card-hover transition-all duration-300 relative overflow-hidden group">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-blue-500/20 rounded-full blur-3xl group-hover:bg-blue-500/30 transition-all"></div>
+                    <div class="relative z-10">
+                        <div class="w-16 h-16 bg-blue-500/20 rounded-xl flex items-center justify-center mb-6">
+                            <svg class="w-8 h-8 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path></svg>
+                        </div>
+                        <h3 class="font-cyber text-2xl font-bold mb-4 text-blue-400">Pôle Développement</h3>
+                        <ul class="space-y-3 text-gray-300">
+                            <li class="flex items-start"><span class="text-blue-500 mr-2">▹</span> Application web de gestion des tournois</li>
+                            <li class="flex items-start"><span class="text-blue-500 mr-2">▹</span> Système de paris en temps réel</li>
+                            <li class="flex items-start"><span class="text-blue-500 mr-2">▹</span> Tableau des scores live</li>
+                            <li class="flex items-start"><span class="text-blue-500 mr-2">▹</span> Interface administrateur</li>
+                            <li class="flex items-start"><span class="text-blue-500 mr-2">▹</span> Gestion des inscriptions</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Network Card -->
+                <div class="glass-panel rounded-2xl p-8 border border-red-500/30 card-hover transition-all duration-300 relative overflow-hidden group">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-red-500/20 rounded-full blur-3xl group-hover:bg-red-500/30 transition-all"></div>
+                    <div class="relative z-10">
+                        <div class="w-16 h-16 bg-red-500/20 rounded-xl flex items-center justify-center mb-6">
+                            <svg class="w-8 h-8 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+                        </div>
+                        <h3 class="font-cyber text-2xl font-bold mb-4 text-red-400">Pôle Réseau</h3>
+                        <ul class="space-y-3 text-gray-300">
+                            <li class="flex items-start"><span class="text-red-500 mr-2">▹</span> Infrastructure LAN 8 postes</li>
+                            <li class="flex items-start"><span class="text-red-500 mr-2">▹</span> Configuration Switch & Routeur</li>
+                            <li class="flex items-start"><span class="text-red-500 mr-2">▹</span> VLAN Gaming & Management</li>
+                            <li class="flex items-start"><span class="text-red-500 mr-2">▹</span> Sécurité réseau (Firewall)</li>
+                            <li class="flex items-start"><span class="text-red-500 mr-2">▹</span> Monitoring temps réel</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Planning -->
+            <div class="glass-panel rounded-2xl p-8 border border-white/10">
+                <h3 class="font-cyber text-2xl font-bold mb-6 text-center">Déroulement de la journée</h3>
+                <div class="relative">
+                    <div class="absolute left-1/2 transform -translate-x-1/2 h-full w-1 bg-gradient-to-b from-red-500 to-yellow-400"></div>
+                    
+                    <div class="space-y-8">
+                        <div class="flex flex-col md:flex-row items-center">
+                            <div class="md:w-1/2 md:text-right md:pr-8 mb-2 md:mb-0">
+                                <div class="font-bold text-red-400">08h00 - 09h00</div>
+                                <div class="text-gray-300">Installation & Tests réseau</div>
+                            </div>
+                            <div class="w-4 h-4 bg-red-500 rounded-full border-4 border-dark-bg z-10"></div>
+                            <div class="md:w-1/2 md:pl-8 mt-2 md:mt-0 text-gray-400 text-sm">Vérification infrastructure, tests de charge</div>
+                        </div>
+                        
+                        <div class="flex flex-col md:flex-row items-center">
+                            <div class="md:w-1/2 md:text-right md:pr-8 mb-2 md:mb-0 order-1 md:order-1">
+                                <div class="font-bold text-yellow-400">09h00 - 09h30</div>
+                                <div class="text-gray-300">Accueil & Inscriptions</div>
+                            </div>
+                            <div class="w-4 h-4 bg-yellow-400 rounded-full border-4 border-dark-bg z-10 order-2 md:order-2"></div>
+                            <div class="md:w-1/2 md:pl-8 mt-2 md:mt-0 text-gray-400 text-sm order-3 md:order-3">Check-in, distribution des bracelets</div>
+                        </div>
+                        
+                        <div class="flex flex-col md:flex-row items-center">
+                            <div class="md:w-1/2 md:text-right md:pr-8 mb-2 md:mb-0">
+                                <div class="font-bold text-blue-400">09h30 - 12h30</div>
+                                <div class="text-gray-300">Qualifications (Poules)</div>
+                            </div>
+                            <div class="w-4 h-4 bg-blue-400 rounded-full border-4 border-dark-bg z-10"></div>
+                            <div class="md:w-1/2 md:pl-8 mt-2 md:mt-0 text-gray-400 text-sm">60 joueurs → 16 qualifiés</div>
+                        </div>
+                        
+                        <div class="flex flex-col md:flex-row items-center">
+                            <div class="md:w-1/2 md:text-right md:pr-8 mb-2 md:mb-0 order-1 md:order-1">
+                                <div class="font-bold text-green-400">12h30 - 14h00</div>
+                                <div class="text-gray-300">Pause & Restauration</div>
+                            </div>
+                            <div class="w-4 h-4 bg-green-400 rounded-full border-4 border-dark-bg z-10 order-2 md:order-2"></div>
+                            <div class="md:w-1/2 md:pl-8 mt-2 md:mt-0 text-gray-400 text-sm">Vente de crêpes, boissons</div>
+                        </div>
+                        
+                        <div class="flex flex-col md:flex-row items-center">
+                            <div class="md:w-1/2 md:text-right md:pr-8 mb-2 md:mb-0">
+                                <div class="font-bold text-purple-400">14h00 - 17h00</div>
+                                <div class="text-gray-300">Phases Finales</div>
+                            </div>
+                            <div class="w-4 h-4 bg-purple-400 rounded-full border-4 border-dark-bg z-10"></div>
+                            <div class="md:w-1/2 md:pl-8 mt-2 md:mt-0 text-gray-400 text-sm">8èmes → Finale</div>
+                        </div>
+                        
+                        <div class="flex flex-col md:flex-row items-center">
+                            <div class="md:w-1/2 md:text-right md:pr-8 mb-2 md:mb-0 order-1 md:order-1">
+                                <div class="font-bold text-red-500">17h00 - 17h30</div>
+                                <div class="text-gray-300">Finale & Remise des prix</div>
+                            </div>
+                            <div class="w-4 h-4 bg-red-500 rounded-full border-4 border-dark-bg z-10 order-2 md:order-2 animate-pulse"></div>
+                            <div class="md:w-1/2 md:pl-8 mt-2 md:mt-0 text-gray-400 text-sm order-3 md:order-3">300€ de récompenses !</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Infrastructure Section -->
+    <section id="infrastructure" class="py-20 px-4 bg-black/30">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="font-cyber text-4xl md:text-5xl font-bold mb-4">Infrastructure <span class="text-blue-400">Technique</span></h2>
+                <p class="text-gray-400">Matériel nécessaire pour 8 joueurs simultanés (4 par salle)</p>
+            </div>
+
+            <!-- Tabs -->
+            <div class="flex justify-center mb-8 space-x-2">
+                <button onclick="switchTab('physical')" id="tab-physical" class="px-6 py-3 rounded-full font-semibold transition-all tab-active">Matériel Physique</button>
+                <button onclick="switchTab('network')" id="tab-network" class="px-6 py-3 rounded-full font-semibold transition-all glass-panel hover:bg-white/5">Réseau & Logiciel</button>
+                <button onclick="switchTab('rooms')" id="tab-rooms" class="px-6 py-3 rounded-full font-semibold transition-all glass-panel hover:bg-white/5">Plan des Salles</button>
+            </div>
+
+            <!-- Physical Tab -->
+            <div id="content-physical" class="tab-content">
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Gaming Stations -->
+                    <div class="glass-panel rounded-xl p-6 border border-red-500/20 hover:border-red-500/50 transition-colors">
+                        <div class="flex items-center justify-between mb-4">
+                            <h4 class="font-bold text-lg text-red-400">Stations de Jeu</h4>
+                            <span class="text-2xl">🎮</span>
+                        </div>
+                        <ul class="space-y-2 text-sm text-gray-300">
+                            <li class="flex justify-between"><span>• Nintendo Switch (ou Switch 2)</span> <span class="text-red-400">x8</span></li>
+                            <li class="flex justify-between"><span>• Jeux Mario Kart 8 Deluxe</span> <span class="text-red-400">x8</span></li>
+                            <li class="flex justify-between"><span>• Pro Controllers / Joy-cons</span> <span class="text-red-400">x16</span></li>
+                            <li class="flex justify-between"><span>• Docks avec port LAN</span> <span class="text-red-400">x8</span></li>
+                            <li class="flex justify-between"><span>• Écrans TV 24-32"</span> <span class="text-red-400">x8</span></li>
+                        </ul>
+                        <div class="mt-4 pt-4 border-t border-white/10 text-xs text-gray-400">
+                            Budget estimé: ~2400€ (location possible)
+                        </div>
+                    </div>
+
+                    <!-- Network Hardware -->
+                    <div class="glass-panel rounded-xl p-6 border border-blue-500/20 hover:border-blue-500/50 transition-colors">
+                        <div class="flex items-center justify-between mb-4">
+                            <h4 class="font-bold text-lg text-blue-400">Réseau</h4>
+                            <span class="text-2xl">🌐</span>
+                        </div>
+                        <ul class="space-y-2 text-sm text-gray-300">
+                            <li class="flex justify-between"><span>• Switch managé 16 ports Gigabit</span> <span class="text-blue-400">x2</span></li>
+                            <li class="flex justify-between"><span>• Routeur professionnel</span> <span class="text-blue-400">x1</span></li>
+                            <li class="flex justify-between"><span>• Câbles Ethernet Cat6 (5m)</span> <span class="text-blue-400">x16</span></li>
+                            <li class="flex justify-between"><span>• Câbles Ethernet Cat6 (15m)</span> <span class="text-blue-400">x2</span></li>
+                            <li class="flex justify-between"><span>• Rallonges électriques</span> <span class="text-blue-400">x4</span></li>
+                        </ul>
+                        <div class="mt-4 pt-4 border-t border-white/10 text-xs text-gray-400">
+                            Budget estimé: ~400€
+                        </div>
+                    </div>
+
+                    <!-- Server/Admin -->
+                    <div class="glass-panel rounded-xl p-6 border border-yellow-500/20 hover:border-yellow-500/50 transition-colors">
+                        <div class="flex items-center justify-between mb-4">
+                            <h4 class="font-bold text-lg text-yellow-400">Administration</h4>
+                            <span class="text-2xl">💻</span>
+                        </div>
+                        <ul class="space-y-2 text-sm text-gray-300">
+                            <li class="flex justify-between"><span>• PC Portable Admin</span> <span class="text-yellow-400">x2</span></li>
+                            <li class="flex justify-between"><span>• Imprimante badges</span> <span class="text-yellow-400">x1</span></li>
+                            <li class="flex justify-between"><span>• Scanner QR Code</span> <span class="text-yellow-400">x1</span></li>
+                            <li class="flex justify-between"><span>• Tablette pointage</span> <span class="text-yellow-400">x2</span></li>
+                            <li class="flex justify-between"><span>• Webcam streaming</span> <span class="text-yellow-400">x1</span></li>
+                        </ul>
+                        <div class="mt-4 pt-4 border-t border-white/10 text-xs text-gray-400">
+                            Budget estimé: ~600€ (prêt matériel BTS)
+                        </div>
+                    </div>
+
+                    <!-- Furniture -->
+                    <div class="glass-panel rounded-xl p-6 border border-green-500/20 hover:border-green-500/50 transition-colors">
+                        <div class="flex items-center justify-between mb-4">
+                            <h4 class="font-bold text-lg text-green-400">Mobilier</h4>
+                            <span class="text-2xl">🪑</span>
+                        </div>
+                        <ul class="space-y-2 text-sm text-gray-300">
+                            <li class="flex justify-between"><span>• Tables gaming (2x1m)</span> <span class="text-green-400">x4</span></li>
+                            <li class="flex justify-between"><span>• Chaises gamer</span> <span class="text-green-400">x16</span></li>
+                            <li class="flex justify-between"><span>• Térrasse/Crêpière</span> <span class="text-green-400">x1</span></li>
+                            <li class="flex justify-between"><span>• Table inscription</span> <span class="text-green-400">x2</span></li>
+                            <li class="flex justify-between"><span>• Panneaux d'affichage</span> <span class="text-green-400">x4</span></li>
+                        </ul>
+                        <div class="mt-4 pt-4 border-t border-white/10 text-xs text-gray-400">
+                            Prêt salle existant + location crêpière
+                        </div>
+                    </div>
+
+                    <!-- Safety -->
+                    <div class="glass-panel rounded-xl p-6 border border-purple-500/20 hover:border-purple-500/50 transition-colors">
+                        <div class="flex items-center justify-between mb-4">
+                            <h4 class="font-bold text-lg text-purple-400">Sécurité</h4>
+                            <span class="text-2xl">🛡️</span>
+                        </div>
+                        <ul class="space-y-2 text-sm text-gray-300">
+                            <li class="flex justify-between"><span>• Extincteur CO2</span> <span class="text-purple-400">x2</span></li>
+                            <li class="flex justify-between"><span>• Multiprises sécurisées</span> <span class="text-purple-400">x8</span></li>
+                            <li class="flex justify-between"><span>• Bandeau LED signalisation</span> <span class="text-purple-400">x2</span></li>
+                            <li class="flex justify-between"><span>• Kit premiers secours</span> <span class="text-purple-400">x1</span></li>
+                            <li class="flex justify-between"><span>• Plan évacuation</span> <span class="text-purple-400">x4</span></li>
+                        </ul>
+                        <div class="mt-4 pt-4 border-t border-white/10 text-xs text-gray-400">
+                            Obligatoire pour événement +60 pers.
+                        </div>
+                    </div>
+
+                    <!-- Consumables -->
+                    <div class="glass-panel rounded-xl p-6 border border-pink-500/20 hover:border-pink-500/50 transition-colors">
+                        <div class="flex items-center justify-between mb-4">
+                            <h4 class="font-bold text-lg text-pink-400">Consommables</h4>
+                            <span class="text-2xl">🥤</span>
+                        </div>
+                        <ul class="space-y-2 text-sm text-gray-300">
+                            <li class="flex justify-between"><span>• Badges participants</span> <span class="text-pink-400">x60</span></li>
+                            <li class="flex justify-between"><span>• Papier thermique</span> <span class="text-pink-400">x5</span></li>
+                            <li class="flex justify-between"><span>• Gobelets/boissons</span> <span class="text-pink-400">Stock</span></li>
+                            <li class="flex justify-between"><span>• Pâte à crêpe</span> <span class="text-pink-400">~100</span></li>
+                            <li class="flex justify-between"><span>• Garnitures crêpes</span> <span class="text-pink-400">Divers</span></li>
+                        </ul>
+                        <div class="mt-4 pt-4 border-t border-white/10 text-xs text-gray-400">
+                            Budget: ~150€ (crêpes rentables)
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Network Tab -->
+            <div id="content-network" class="tab-content hidden">
+                <div class="grid lg:grid-cols-2 gap-8">
+                    <div class="glass-panel rounded-xl p-6 border border-blue-500/30">
+                        <h4 class="font-cyber text-xl font-bold mb-4 text-blue-400">Architecture Réseau</h4>
+                        <div class="space-y-4">
+                            <div class="flex items-center p-3 bg-white/5 rounded-lg">
+                                <div class="w-12 h-12 bg-blue-500/20 rounded-lg flex items-center justify-center mr-4">
+                                    <span class="text-2xl">🌐</span>
+                                </div>
+                                <div>
+                                    <div class="font-bold">VLAN Gaming</div>
+                                    <div class="text-sm text-gray-400">192.168.10.0/24 - 8 postes (Switch Salle A & B)</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center p-3 bg-white/5 rounded-lg">
+                                <div class="w-12 h-12 bg-green-500/20 rounded-lg flex items-center justify-center mr-4">
+                                    <span class="text-2xl">📊</span>
+                                </div>
+                                <div>
+                                    <div class="font-bold">VLAN Management</div>
+                                    <div class="text-sm text-gray-400">192.168.20.0/24 - Admin & Scoring</div>
+                                </div>
+                            </div>
+                            <div class="flex items-center p-3 bg-white/5 rounded-lg">
+                                <div class="w-12 h-12 bg-yellow-500/20 rounded-lg flex items-center justify-center mr-4">
+                                    <span class="text-2xl">📱</span>
+                                </div>
+                                <div>
+                                    <div class="font-bold">VLAN Public</div>
+                                    <div class="text-sm text-gray-400">192.168.30.0/24 - WiFi invités</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-6 p-4 bg-blue-500/10 rounded-lg border border-blue-500/30">
+                            <h5 class="font-bold mb-2 text-blue-300">Configuration Mario Kart LAN</h5>
+                            <ol class="list-decimal list-inside text-sm text-gray-300 space-y-1">
+                                <li>Menu principal → "Wireless Play"</li>
+                                <li>Maintenir <kbd class="bg-white/20 px-2 rounded">L</kbd> + <kbd class="bg-white/20 px-2 rounded">R</kbd></li>
+                                <li>Appuyer sur <kbd class="bg-white/20 px-2 rounded">Stick Gauche</kbd></li>
+                                <li>Sélectionner "LAN Play"</li>
+                                <li>Créer/Rejoindre la room</li>
+                            </ol>
+                        </div>
+                    </div>
+
+                    <div class="glass-panel rounded-xl p-6 border border-purple-500/30">
+                        <h4 class="font-cyber text-xl font-bold mb-4 text-purple-400">Stack Technique Dev</h4>
+                        <div class="space-y-3">
+                            <div class="flex justify-between items-center p-3 bg-white/5 rounded-lg">
+                                <span class="font-semibold">Frontend</span>
+                                <span class="text-purple-400">React + Tailwind + Socket.io</span>
+                            </div>
+                            <div class="flex justify-between items-center p-3 bg-white/5 rounded-lg">
+                                <span class="font-semibold">Backend</span>
+                                <span class="text-purple-400">Node.js / Express</span>
+                            </div>
+                            <div class="flex justify-between items-center p-3 bg-white/5 rounded-lg">
+                                <span class="font-semibold">Base de données</span>
+                                <span class="text-purple-400">PostgreSQL / SQLite</span>
+                            </div>
+                            <div class="flex justify-between items-center p-3 bg-white/5 rounded-lg">
+                                <span class="font-semibold">Temps réel</span>
+                                <span class="text-purple-400">WebSocket</span>
+                            </div>
+                            <div class="flex justify-between items-center p-3 bg-white/5 rounded-lg">
+                                <span class="font-semibold">Hébergement local</span>
+                                <span class="text-purple-400">Raspberry Pi 4 / PC</span>
+                            </div>
+                        </div>
+
+                        <div class="mt-6">
+                            <h5 class="font-bold mb-3 text-purple-300">Fonctionnalités clés</h5>
+                            <div class="grid grid-cols-2 gap-2 text-sm">
+                                <div class="flex items-center"><span class="w-2 h-2 bg-green-400 rounded-full mr-2"></span>Gestion tournoi</div>
+                                <div class="flex items-center"><span class="w-2 h-2 bg-green-400 rounded-full mr-2"></span>Système de paris</div>
+                                <div class="flex items-center"><span class="w-2 h-2 bg-green-400 rounded-full mr-2"></span>QR Code check-in</div>
+                                <div class="flex items-center"><span class="w-2 h-2 bg-green-400 rounded-full mr-2"></span>Affichage live</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Rooms Tab -->
+            <div id="content-rooms" class="tab-content hidden">
+                <div class="grid md:grid-cols-2 gap-8">
+                    <div class="glass-panel rounded-xl p-6 border border-red-500/30">
+                        <h4 class="font-cyber text-xl font-bold mb-4 text-red-400 text-center">Salle A - Qualifications</h4>
+                        <div class="aspect-square bg-black/50 rounded-lg p-4 relative border border-white/10">
+                            <!-- Room A Layout -->
+                            <div class="absolute top-4 left-4 right-4 h-8 bg-red-500/20 rounded flex items-center justify-center text-xs border border-red-500/30">ÉCRAN GÉANT SCORES</div>
+                            
+                            <div class="absolute top-20 left-4 w-20 h-16 bg-blue-500/20 rounded border border-blue-400 flex flex-col items-center justify-center text-xs">
+                                <span class="font-bold">POSTE 1</span>
+                                <span class="text-[10px] text-gray-400">Switch A1</span>
+                            </div>
+                            <div class="absolute top-20 right-4 w-20 h-16 bg-blue-500/20 rounded border border-blue-400 flex flex-col items-center justify-center text-xs">
+                                <span class="font-bold">POSTE 2</span>
+                                <span class="text-[10px] text-gray-400">Switch A2</span>
+                            </div>
+                            <div class="absolute bottom-20 left-4 w-20 h-16 bg-blue-500/20 rounded border border-blue-400 flex flex-col items-center justify-center text-xs">
+                                <span class="font-bold">POSTE 3</span>
+                                <span class="text-[10px] text-gray-400">Switch A3</span>
+                            </div>
+                            <div class="absolute bottom-20 right-4 w-20 h-16 bg-blue-500/20 rounded border border-blue-400 flex flex-col items-center justify-center text-xs">
+                                <span class="font-bold">POSTE 4</span>
+                                <span class="text-[10px] text-gray-400">Switch A4</span>
+                            </div>
+                            
+                            <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-24 h-24 bg-yellow-500/10 rounded-full border-2 border-yellow-400/30 flex items-center justify-center">
+                                <div class="text-center">
+                                    <div class="text-yellow-400 font-bold">ADMIN</div>
+                                    <div class="text-[10px] text-gray-400">Tablette</div>
+                                </div>
+                            </div>
+                            
+                            <div class="absolute bottom-4 left-4 right-4 h-8 bg-white/5 rounded flex items-center justify-center text-xs border border-white/10">ENTRÉE / FILE D'ATTENTE</div>
+                        </div>
+                        <div class="mt-4 text-sm text-gray-400">
+                            <p>• 4 Nintendo Switch en LAN</p>
+                            <p>• 1 Switch réseau 8 ports</p>
+                            <p>• Écran de supervision</p>
+                        </div>
+                    </div>
+
+                    <div class="glass-panel rounded-xl p-6 border border-blue-500/30">
+                        <h4 class="font-cyber text-xl font-bold mb-4 text-blue-400 text-center">Salle B - Finales</h4>
+                        <div class="aspect-square bg-black/50 rounded-lg p-4 relative border border-white/10">
+                            <!-- Room B Layout -->
+                            <div class="absolute top-4 left-4 right-4 h-8 bg-blue-500/20 rounded flex items-center justify-center text-xs border border-blue-500/30">STREAMING FINALES</div>
+                            
+                            <div class="absolute top-20 left-4 w-20 h-16 bg-purple-500/20 rounded border border-purple-400 flex flex-col items-center justify-center text-xs">
+                                <span class="font-bold">POSTE 5</span>
+                                <span class="text-[10px] text-gray-400">Switch B1</span>
+                            </div>
+                            <div class="absolute top-20 right-4 w-20 h-16 bg-purple-500/20 rounded border border-purple-400 flex flex-col items-center justify-center text-xs">
+                                <span class="font-bold">POSTE 6</span>
+                                <span class="text-[10px] text-gray-400">Switch B2</span>
+                            </div>
+                            <div class="absolute bottom-20 left-4 w-20 h-16 bg-purple-500/20 rounded border border-purple-400 flex flex-col items-center justify-center text-xs">
+                                <span class="font-bold">POSTE 7</span>
+                                <span class="text-[10px] text-gray-400">Switch B3</span>
+                            </div>
+                            <div class="absolute bottom-20 right-4 w-20 h-16 bg-purple-500/20 rounded border border-purple-400 flex flex-col items-center justify-center text-xs">
+                                <span class="font-bold">POSTE 8</span>
+                                <span class="text-[10px] text-gray-400">Switch B4</span>
+                            </div>
+                            
+                            <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-24 h-24 bg-green-500/10 rounded-full border-2 border-green-400/30 flex items-center justify-center">
+                                <div class="text-center">
+                                    <div class="text-green-400 font-bold">COMMENTATEUR</div>
+                                    <div class="text-[10px] text-gray-400">Micro + PC</div>
+                                </div>
+                            </div>
+                            
+                            <div class="absolute bottom-4 left-4 w-1/2 h-8 bg-yellow-500/10 rounded flex items-center justify-center text-xs border border-yellow-500/30">ZONE PARIS</div>
+                            <div class="absolute bottom-4 right-4 w-1/3 h-8 bg-orange-500/10 rounded flex items-center justify-center text-xs border border-orange-500/30">CRÊPES</div>
+                        </div>
+                        <div class="mt-4 text-sm text-gray-400">
+                            <p>• 4 Nintendo Switch en LAN</p>
+                            <p>• Setup streaming pour finales</p>
+                            <p>• Zone paris & restauration</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Tournament System -->
+    <section id="tournament" class="py-20 px-4">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="font-cyber text-4xl md:text-5xl font-bold mb-4">Système de <span class="text-yellow-400">Compétition</span></h2>
+                <p class="text-gray-400">Format optimisé pour 60 participants avec 8 postes</p>
+            </div>
+
+            <div class="grid lg:grid-cols-3 gap-8 mb-12">
+                <div class="glass-panel rounded-2xl p-6 border border-white/10">
+                    <div class="w-12 h-12 bg-yellow-500/20 rounded-xl flex items-center justify-center mb-4 text-2xl">🏆</div>
+                    <h3 class="font-bold text-xl mb-2">Format Hybride</h3>
+                    <p class="text-gray-400 text-sm mb-4">Qualifications en poules rotatives, finales en bracket élimination directe</p>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between"><span class="text-gray-500">Participants:</span> <span class="text-yellow-400">60</span></div>
+                        <div class="flex justify-between"><span class="text-gray-500">Qualifiés:</span> <span class="text-yellow-400">16 (26%)</span></div>
+                        <div class="flex justify-between"><span class="text-gray-500">Durée moyenne:</span> <span class="text-yellow-400">8h</span></div>
+                    </div>
+                </div>
+
+                <div class="glass-panel rounded-2xl p-6 border border-white/10">
+                    <div class="w-12 h-12 bg-blue-500/20 rounded-xl flex items-center justify-center mb-4 text-2xl">⏱️</div>
+                    <h3 class="font-bold text-xl mb-2">Gestion du Temps</h3>
+                    <p class="text-gray-400 text-sm mb-4">4 courses de 5 minutes + changement = ~30min par session</p>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between"><span class="text-gray-500">Courses qualif:</span> <span class="text-blue-400">4 par session</span></div>
+                        <div class="flex justify-between"><span class="text-gray-500">Points:</span> <span class="text-blue-400">15-12-10-8-6-4-2-1</span></div>
+                        <div class="flex justify-between"><span class="text-gray-500">Tie-break:</span> <span class="text-blue-400">Course suppl.</span></div>
+                    </div>
+                </div>
+
+                <div class="glass-panel rounded-2xl p-6 border border-white/10">
+                    <div class="w-12 h-12 bg-red-500/20 rounded-xl flex items-center justify-center mb-4 text-2xl">🎯</div>
+                    <h3 class="font-bold text-xl mb-2">Règles Strictes</h3>
+                    <p class="text-gray-400 text-sm mb-4">Anti-triche et fair-play obligatoire pour valider le BTS</p>
+                    <ul class="text-sm space-y-1 text-gray-300">
+                        <li>• Mode 150cc, objets normaux</li>
+                        <li>• Choix aléatoire des circuits</li>
+                        <li>• Manettes officielles uniquement</li>
+                        <li>• Pas de communication entre joueurs</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Tournament Bracket Visualization -->
+            <div class="glass-panel rounded-2xl p-8 border border-white/10 overflow-x-auto">
+                <h3 class="font-cyber text-2xl font-bold mb-6 text-center">Arbre des Finales (Top 16)</h3>
+                <div class="min-w-[800px] flex justify-between items-center text-sm">
+                    <!-- 8th -->
+                    <div class="flex flex-col space-y-4">
+                        <div class="bg-white/5 p-3 rounded border border-white/10 w-32 text-center">8ème #1</div>
+                        <div class="bg-white/5 p-3 rounded border border-white/10 w-32 text-center">8ème #2</div>
+                        <div class="bg-white/5 p-3 rounded border border-white/10 w-32 text-center">8ème #3</div>
+                        <div class="bg-white/5 p-3 rounded border border-white/10 w-32 text-center">8ème #4</div>
+                        <div class="bg-white/5 p-3 rounded border border-white/10 w-32 text-center">8ème #5</div>
+                        <div class="bg-white/5 p-3 rounded border border-white/10 w-32 text-center">8ème #6</div>
+                        <div class="bg-white/5 p-3 rounded border border-white/10 w-32 text-center">8ème #7</div>
+                        <div class="bg-white/5 p-3 rounded border border-white/10 w-32 text-center">8ème #8</div>
+                    </div>
+                    
+                    <!-- Connectors -->
+                    <div class="flex flex-col space-y-8 text-gray-600">
+                        <div>→</div><div>→</div><div>→</div><div>→</div>
+                        <div>→</div><div>→</div><div>→</div><div>→</div>
+                    </div>
+
+                    <!-- Quarters -->
+                    <div class="flex flex-col space-y-12">
+                        <div class="bg-blue-500/20 p-4 rounded border border-blue-400 w-32 text-center font-bold">Quart #1</div>
+                        <div class="bg-blue-500/20 p-4 rounded border border-blue-400 w-32 text-center font-bold">Quart #2</div>
+                        <div class="bg-blue-500/20 p-4 rounded border border-blue-400 w-32 text-center font-bold">Quart #3</div>
+                        <div class="bg-blue-500/20 p-4 rounded border border-blue-400 w-32 text-center font-bold">Quart #4</div>
+                    </div>
+
+                    <!-- Connectors -->
+                    <div class="flex flex-col space-y-24 text-gray-600">
+                        <div>→</div><div>→</div>
+                    </div>
+
+                    <!-- Semis -->
+                    <div class="flex flex-col space-y-32">
+                        <div class="bg-yellow-500/20 p-4 rounded border border-yellow-400 w-32 text-center font-bold">Demi #1</div>
+                        <div class="bg-yellow-500/20 p-4 rounded border border-yellow-400 w-32 text-center font-bold">Demi #2</div>
+                    </div>
+
+                    <!-- Connectors -->
+                    <div class="flex flex-col space-y-64 text-gray-600">
+                        <div>→</div>
+                    </div>
+
+                    <!-- Final -->
+                    <div class="flex flex-col">
+                        <div class="bg-red-500/30 p-6 rounded-xl border-2 border-red-500 w-40 text-center font-cyber font-bold text-xl animate-pulse">
+                            FINALE<br>
+                            <span class="text-xs font-normal text-gray-300">Best of 3</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Betting System -->
+    <section id="betting" class="py-20 px-4 bg-black/30">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="font-cyber text-4xl md:text-5xl font-bold mb-4">Système de <span class="text-green-400">Paris</span></h2>
+                <p class="text-gray-400">Module pédagogique pour les spectateurs (monnaie virtuelle)</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8 mb-12">
+                <div class="glass-panel rounded-2xl p-8 border border-green-500/30">
+                    <h3 class="font-cyber text-2xl font-bold mb-6 text-green-400">Fonctionnement</h3>
+                    <div class="space-y-4">
+                        <div class="flex items-start">
+                            <div class="w-8 h-8 bg-green-500/20 rounded-full flex items-center justify-center mr-4 mt-1 text-green-400 font-bold">1</div>
+                            <div>
+                                <h4 class="font-bold">Inscription Spectateur</h4>
+                                <p class="text-sm text-gray-400">QR Code à l'entrée → 1000 crédits virtuels offerts</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                            <div class="w-8 h-8 bg-green-500/20 rounded-full flex items-center justify-center mr-4 mt-1 text-green-400 font-bold">2</div>
+                            <div>
+                                <h4 class="font-bold">Mise sur les matchs</h4>
+                                <p class="text-sm text-gray-400">Cotes dynamiques basées sur le classement des qualifications</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start">
+                            <div class="w-8 h-8 bg-green-500/20 rounded-full flex items-center justify-center mr-4 mt-1 text-green-400 font-bold">3</div>
+                            <div>
+                                <h4 class="font-bold">Gains & Classement</h4>
+                                <p class="text-sm text-gray-400">Top 3 des parieurs gagnent des lots (goodies, crédits crêpes)</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-panel rounded-2xl p-8 border border-yellow-500/30">
+                    <h3 class="font-cyber text-2xl font-bold mb-6 text-yellow-400">Cotes Exemples</h3>
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center p-3 bg-white/5 rounded-lg">
+                            <span>Joueur #1 (Qualif 1er)</span>
+                            <span class="text-yellow-400 font-bold">1.5x</span>
+                        </div>
+                        <div class="flex justify-between items-center p-3 bg-white/5 rounded-lg">
+                            <span>Joueur #8 (Qualif 8ème)</span>
+                            <span class="text-yellow-400 font-bold">3.2x</span>
+                        </div>
+                        <div class="flex justify-between items-center p-3 bg-white/5 rounded-lg">
+                            <span>Outsider (#16)</span>
+                            <span class="text-red-400 font-bold">8.0x</span>
+                        </div>
+                    </div>
+                    <div class="mt-6 p-4 bg-yellow-500/10 rounded-lg border border-yellow-500/30 text-sm">
+                        <strong class="text-yellow-300">⚠️ Aspect pédagogique:</strong> Ce système démontre les algorithmes de probabilités et la gestion de base de données en temps réel, sans argent réel.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Activities for Non-Players -->
+            <div class="glass-panel rounded-2xl p-8 border border-white/10">
+                <h3 class="font-cyber text-2xl font-bold mb-6 text-center">Animations pour les Non-Joueurs</h3>
+                <div class="grid md:grid-cols-4 gap-4">
+                    <div class="text-center p-4">
+                        <div class="text-4xl mb-2">📊</div>
+                        <h4 class="font-bold mb-1">Paris en direct</h4>
+                        <p class="text-xs text-gray-400">Application mobile temps réel</p>
+                    </div>
+                    <div class="text-center p-4">
+                        <div class="text-4xl mb-2">🎨</div>
+                        <h4 class="font-bold mb-1">Cosplay Contest</h4>
+                        <p class="text-xs text-gray-400">Déguisement perso Mario Kart</p>
+                    </div>
+                    <div class="text-center p-4">
+                        <div class="text-4xl mb-2">🎯</div>
+                        <h4 class="font-bold mb-1">Mini-jeux</h4>
+                        <p class="text-xs text-gray-400">Quiz Nintendo, blind test</p>
+                    </div>
+                    <div class="text-center p-4">
+                        <div class="text-4xl mb-2">📱</div>
+                        <h4 class="font-bold mb-1">Social Wall</h4>
+                        <p class="text-xs text-gray-400">Photos Instagram projetées</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Economy Section -->
+    <section id="economy" class="py-20 px-4">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="font-cyber text-4xl md:text-5xl font-bold mb-4">Bilan <span class="text-red-500">Économique</span></h2>
+                <p class="text-gray-400">Rentabilité et optimisation des 300€ de récompense</p>
+            </div>
+
+            <div class="grid lg:grid-cols-2 gap-8 mb-12">
+                <!-- Revenue -->
+                <div class="glass-panel rounded-2xl p-8 border border-green-500/30">
+                    <h3 class="font-cyber text-2xl font-bold mb-6 text-green-400 flex items-center">
+                        <span class="mr-2">📈</span> Recettes
+                    </h3>
+                    
+                    <div class="space-y-4 mb-6">
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <span class="text-gray-300">Inscriptions (60 x 5€)</span>
+                                <span class="font-bold text-green-400">300€</span>
+                            </div>
+                            <div class="w-full bg-white/10 rounded-full h-2">
+                                <div class="progress-bar" style="width: 30%"></div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <span class="text-gray-300">Vente Crêpes (estimé 80 crêpes)</span>
+                                <span class="font-bold text-green-400">~400€</span>
+                            </div>
+                            <div class="w-full bg-white/10 rounded-full h-2">
+                                <div class="progress-bar" style="width: 40%"></div>
+                            </div>
+                            <p class="text-xs text-gray-500 mt-1">Prix vente: 3-5€ | Coût: ~1€ | Marge: 60%</p>
+                        </div>
+                        
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <span class="text-gray-300">Boissons & Snacks</span>
+                                <span class="font-bold text-green-400">~150€</span>
+                            </div>
+                            <div class="w-full bg-white/10 rounded-full h-2">
+                                <div class="progress-bar" style="width: 15%"></div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <span class="text-gray-300">Sponsoring local (optionnel)</span>
+                                <span class="font-bold text-yellow-400">+200€?</span>
+                            </div>
+                            <div class="w-full bg-white/10 rounded-full h-2">
+                                <div class="bg-yellow-400 h-full rounded-full" style="width: 15%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="border-t border-white/10 pt-4">
+                        <div class="flex justify-between items-center text-xl font-bold">
+                            <span>TOTAL RECETTES</span>
+                            <span class="text-green-400">~850 - 1050€</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Expenses -->
+                <div class="glass-panel rounded-2xl p-8 border border-red-500/30">
+                    <h3 class="font-cyber text-2xl font-bold mb-6 text-red-400 flex items-center">
+                        <span class="mr-2">📉</span> Dépenses
+                    </h3>
+                    
+                    <div class="space-y-4 mb-6">
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <span class="text-gray-300">Cashprize (1er:150€, 2e:100€, 3e:50€)</span>
+                                <span class="font-bold text-red-400">300€</span>
+                            </div>
+                            <div class="w-full bg-white/10 rounded-full h-2">
+                                <div class="bg-red-500 h-full rounded-full" style="width: 35%"></div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <span class="text-gray-300">Location matériel gaming (si pas prêt)</span>
+                                <span class="font-bold text-red-400">~400€</span>
+                            </div>
+                            <div class="w-full bg-white/10 rounded-full h-2">
+                                <div class="bg-red-500 h-full rounded-full" style="width: 45%"></div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <span class="text-gray-300">Consommables (crêpes, boissons)</span>
+                                <span class="font-bold text-red-400">~200€</span>
+                            </div>
+                            <div class="w-full bg-white/10 rounded-full h-2">
+                                <div class="bg-red-500 h-full rounded-full" style="width: 20%"></div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <span class="text-gray-300">Goodies lots parieurs</span>
+                                <span class="font-bold text-red-400">~50€</span>
+                            </div>
+                            <div class="w-full bg-white/10 rounded-full h-2">
+                                <div class="bg-red-500 h-full rounded-full" style="width: 5%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="border-t border-white/10 pt-4">
+                        <div class="flex justify-between items-center text-xl font-bold">
+                            <span>TOTAL DÉPENSES</span>
+                            <span class="text-red-400">~950€</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profit Analysis -->
+            <div class="glass-panel rounded-2xl p-8 border border-yellow-500/30 bg-gradient-to-br from-yellow-500/5 to-transparent">
+                <h3 class="font-cyber text-2xl font-bold mb-6 text-center text-yellow-400">Analyse de Rentabilité</h3>
+                
+                <div class="grid md:grid-cols-3 gap-6 text-center">
+                    <div class="p-4">
+                        <div class="text-4xl font-cyber font-bold text-green-400 mb-2">+100€</div>
+                        <div class="text-gray-400">Bénéfice estimé minimum</div>
+                        <div class="text-xs text-gray-500 mt-2">Sans sponsoring, avec prêt matériel</div>
+                    </div>
+                    
+                    <div class="p-4 border-x border-white/10">
+                        <div class="text-4xl font-cyber font-bold text-yellow-400 mb-2">+300€</div>
+                        <div class="text-gray-400">Bénéfice avec sponsoring</div>
+                        <div class="text-xs text-gray-500 mt-2">Permet d'augmenter le cashprize à 500€</div>
+                    </div>
+                    
+                    <div class="p-4">
+                        <div class="text-4xl font-cyber font-bold text-blue-400 mb-2">Break-even</div>
+                        <div class="text-gray-400">Seuil de rentabilité</div>
+                        <div class="text-xs text-gray-500 mt-2">55 participants ou 70 crêpes vendues</div>
+                    </div>
+                </div>
+
+                <div class="mt-8 p-6 bg-white/5 rounded-xl border border-white/10">
+                    <h4 class="font-bold mb-4 text-lg">💡 Recommandations pour maximiser les gains:</h4>
+                    <div class="grid md:grid-cols-2 gap-4 text-sm">
+                        <div class="flex items-start">
+                            <span class="text-yellow-400 mr-2">▸</span>
+                            <span><strong>Pack VIP (10€):</strong> Inscription + 1 crêpe + 1 boisson + 1500 crédits paris (au lieu de 1000)</span>
+                        </div>
+                        <div class="flex items-start">
+                            <span class="text-yellow-400 mr-2">▸</span>
+                            <span><strong>Tournoi secondaire:</strong> "Coupe des Consolantes" pour les éliminés avec buy-in 2€</span>
+                        </div>
+                        <div class="flex items-start">
+                            <span class="text-yellow-400 mr-2">▸</span>
+                            <span><strong>Partenariat local:</strong> Magasin de jeux vidéo fournit lots contre publicité</span>
+                        </div>
+                        <div class="flex items-start">
+                            <span class="text-yellow-400 mr-2">▸</span>
+                            <span><strong>Streaming dons:</strong> Activer les dons sur Twitch pour la finale</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-12 px-4 border-t border-white/10 bg-black/50">
+        <div class="max-w-7xl mx-auto text-center">
+            <div class="font-cyber text-2xl font-bold mb-4">KARTING<span class="text-red-500">ARENA</span></div>
+            <p class="text-gray-500 mb-6">Projet BTS SIO - Développement & Réseau</p>
+            <div class="flex justify-center space-x-6 text-sm text-gray-400">
+                <span>© 2026 BTS SIO</span>
+                <span>•</span>
+                <span>Infrastructure LAN</span>
+                <span>•</span>
+                <span>Application Web</span>
+                <span>•</span>
+                <span>Gestion de Projet</span>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Tab switching functionality
+        function switchTab(tabName) {
+            // Hide all content
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.add('hidden');
+            });
+            
+            // Remove active class from all tabs
+            document.querySelectorAll('[id^="tab-"]').forEach(tab => {
+                tab.classList.remove('tab-active');
+                tab.classList.add('glass-panel');
+            });
+            
+            // Show selected content
+            document.getElementById('content-' + tabName).classList.remove('hidden');
+            
+            // Activate selected tab
+            const activeTab = document.getElementById('tab-' + tabName);
+            activeTab.classList.remove('glass-panel');
+            activeTab.classList.add('tab-active');
+        }
+
+        // Smooth scroll for navigation
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        // Add scroll effect to navbar
+        window.addEventListener('scroll', () => {
+            const nav = document.querySelector('nav');
+            if (window.scrollY > 50) {
+                nav.classList.add('bg-black/80');
+            } else {
+                nav.classList.remove('bg-black/80');
+            }
+        });
+
+        // Animate progress bars on scroll
+        const observerOptions = {
+            threshold: 0.5
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.width = entry.target.style.width;
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.progress-bar').forEach(bar => {
+            observer.observe(bar);
+        });
+    </script>
+</body>
+</html>
